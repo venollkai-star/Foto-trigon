@@ -1,0 +1,62 @@
+<script>
+  const gallery = document.getElementById("gallery");
+  
+  // Load foto saat halaman dibuka
+  window.onload = function() {
+    const savedPhotos = JSON.parse(localStorage.getItem("photos")) || [];
+    savedPhotos.forEach(src => createPhoto(src));
+  };
+  
+  function addPhotos() {
+    const input = document.getElementById("photoInput");
+    const files = input.files;
+    
+    if (files.length === 0) {
+      alert("Pilih foto dulu.");
+      return;
+    }
+    
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        createPhoto(e.target.result);
+        saveToLocalStorage(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    input.value = "";
+  }
+  
+  function createPhoto(src) {
+    const photoCard = document.createElement("div");
+    photoCard.className = "photo-card";
+    
+    const img = document.createElement("img");
+    img.src = src;
+    
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Hapus";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.onclick = function() {
+      photoCard.remove();
+      removeFromLocalStorage(src);
+    };
+    
+    photoCard.appendChild(img);
+    photoCard.appendChild(deleteBtn);
+    gallery.appendChild(photoCard);
+  }
+  
+  function saveToLocalStorage(src) {
+    const photos = JSON.parse(localStorage.getItem("photos")) || [];
+    photos.push(src);
+    localStorage.setItem("photos", JSON.stringify(photos));
+  }
+  
+  function removeFromLocalStorage(src) {
+    let photos = JSON.parse(localStorage.getItem("photos")) || [];
+    photos = photos.filter(photo => photo !== src);
+    localStorage.setItem("photos", JSON.stringify(photos));
+  }
+</script>
